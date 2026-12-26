@@ -1,6 +1,12 @@
 'use strict';
 const all=(q,root=document)=>[...root.querySelectorAll(q)], one=q=>document.querySelector(q);
 const state={act:1,found:[],theme:null};
+const gate=document.body.dataset.gate;
+const door=indice.find(row=>row[4].endsWith('#f-'+gate));
+const cellar=indice.find(row=>row[4]==='lugares/cisterna/index.html');
+function gateName(){
+  return state.found.includes(gate)&&state.act>=cellar[3]?cellar[0]:door[0];
+}
 function load(){
   for(const store of ['localStorage','sessionStorage']){
     try {
@@ -46,6 +52,7 @@ const near=new IntersectionObserver(entries=>{
 },{rootMargin:'80px 0px'});
 all('img.defer').forEach(img=>near.observe(img));
 function meters(){
+  all('[data-canal]').forEach(el=>el.textContent=gateName());
   all('[data-items]').forEach(el=>{
     const ids=el.dataset.items.split(' '),done=ids.filter(i=>state.found.includes(i)).length;
     el.querySelector('b').textContent=done+' / '+ids.length;
@@ -139,8 +146,9 @@ function search(){
   box.replaceChildren();
   if(!query)return;
   const groups=new Map();
-  const exact=indice.filter(([name])=>norm(name)===query);
-  for(const [name,alias,type,n,path] of exact.length?exact:indice){
+  const entries=indice.map(row=>row===door?[gateName(),[door[0]],...row.slice(2)]:row);
+  const exact=entries.filter(([name])=>norm(name)===query);
+  for(const [name,alias,type,n,path] of exact.length?exact:entries){
     const words=norm([name,...alias].join(' '));
     if(!query.split(/\s+/).every(q=>words.includes(q)||(q.length>=3&&words.split(/\s+/).some(w=>similar(q,w)))))continue;
     if(!groups.has(type))groups.set(type,[]);
@@ -190,6 +198,20 @@ all('.voices').forEach(v=>{
 });
 all('.map').forEach(map=>{
   const view=map.querySelector('.viewport'),surface=view.firstElementChild;
+  const photo=surface.querySelector('img');
+  function loadDetail(){
+    if(!photo.dataset.zoomSrc)return;
+    photo.srcset=photo.dataset.zoomSrc+' '+photo.getAttribute('width')+'w';
+    delete photo.dataset.zoomSrc;
+  }
+  if(photo.dataset.zoomSrc){
+    const ready=()=>surface.classList.add('ready');
+    if(photo.complete)ready();
+    else {
+      photo.addEventListener('load',ready,{once:true});
+      photo.addEventListener('error',ready,{once:true});
+    }
+  }
   all('[data-layer]',map).forEach(button=>button.onclick=()=>{
     const layers=all('[data-path="'+button.dataset.layer+'"]',map);
     const hide=button.getAttribute('aria-pressed')==='true';
@@ -284,9 +306,12 @@ all('.map').forEach(map=>{
   function zoom(f,x=view.clientWidth/2,y=view.clientHeight/2){
     const w=surface.offsetWidth,l=view.scrollLeft,t=view.scrollTop;
     surface.style.width=Math.max(view.clientWidth,Math.min(w*f,view.clientWidth*6))+'px';
-    const photo=surface.querySelector('img');
-    photo.sizes=surface.offsetWidth+'px';
     const ratio=surface.offsetWidth/w;
+    if(ratio>1&&photo.dataset.zoomSrc){
+      if(photo.complete)loadDetail();
+      else photo.addEventListener('load',loadDetail,{once:true});
+    }
+    photo.sizes=surface.offsetWidth+'px';
     view.scrollTo((l+x)*ratio-x,(t+y)*ratio-y);
   }
   all('[data-zoom]',map).forEach(b=>b.onclick=()=>zoom(1.35**+b.dataset.zoom));

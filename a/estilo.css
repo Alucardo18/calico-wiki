@@ -92,6 +92,10 @@ footer{margin-top:42px;padding-top:68px}
 .map .tools{gap:6px}.map .tools button{flex-shrink:0}
 @media(max-width:760px){.map .tools{gap:5px}.map .tools button{font-size:14px;padding:5px 9px}}
 .surface{isolation:isolate}
+@media (scripting: enabled){
+  .surface:has(>img[data-zoom-src]):not(.ready)>:not(img){visibility:hidden}
+}
+footer small{display:block;margin-top:6px;font-size:14px;color:var(--soft)}
 .nana dl{border-color:#30749a}:root[data-theme=night] .nana dl{border-color:#7fd1ff}
 
 .pin{z-index:2;margin:var(--dy,0) 0 0 var(--dx,0)}
