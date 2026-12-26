@@ -43,6 +43,7 @@ function refresh(){
   all('[data-check]').forEach(b=>b.checked=state.found.includes(b.dataset.check));
   meters();
   all('.count').forEach(c=>c.textContent='Hallazgos marcados · '+state.found.length);
+  all('[data-max]').forEach(e=>e.hidden=+e.dataset.max<state.act);
   all('[data-min]').forEach(e=>e.hidden=+e.dataset.min>state.act);
   all('.cover').forEach(d=>{
     const auto=+d.dataset.level<=state.act;
@@ -274,17 +275,23 @@ all('.map').forEach(map=>{
       centered=true;
     }
     const groups=[];
-    for(const pin of all('.pin',map)){
+    for(const pin of all('.pin',map).sort((a,b)=>Number(!!b.dataset.bundle)-Number(!!a.dataset.bundle))){
       pin.hidden=pin.dataset.filtered==='true';
       if(pin.hidden)continue;
-      const x=Math.max(26,Math.min(w-26,parseFloat(pin.style.left)*w/100));
-      const y=Math.max(24,Math.min(h-24,parseFloat(pin.style.top)*h/100));
+      const radius=pin.dataset.bundle?58:26;
+      const x=Math.max(radius,Math.min(w-radius,parseFloat(pin.style.left)*w/100));
+      let y=Math.max(24,Math.min(h-24,parseFloat(pin.style.top)*h/100));
+      for(const g of groups){
+        if(g.radius>26&&Math.abs(g.x-x)<g.radius+radius&&Math.abs(g.y-y)<49){
+          y=g.y+50<=h-24?g.y+50:g.y-50;
+        }
+      }
       const nearest=groups.filter(g=>Math.abs(g.x-x)<52&&Math.abs(g.y-y)<48)
         .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
       if(nearest){nearest.members.push(pin);pin.hidden=true;continue}
-      groups.push({x,y,members:[pin]});
+      groups.push({x,y,radius,members:[pin]});
     }
-    for(const {x,y,members} of groups){
+    for(const {x,y,radius,members} of groups){
       const pin=members[0],many=members.length>1;
       pin.members=members;
       pin.dataset.title??=pin.getAttribute('aria-label');
@@ -294,9 +301,9 @@ all('.map').forEach(map=>{
       pin.setAttribute('aria-label',many?members.length+' marcas juntas':pin.dataset.title);
       pin.style.setProperty('--dx',x-parseFloat(pin.style.left)*w/100+'px');
       pin.style.setProperty('--dy',y-parseFloat(pin.style.top)*h/100+'px');
-      placed.push([x,y]);
+      placed.push([x,y,radius]);
     }
-    const boxes=placed.map(([x,y])=>[x-26,y-24,x+26,y+24]);
+    const boxes=placed.map(([x,y,r])=>[x-r,y-24,x+r,y+24]);
     const ratio=w/1200;
     const named=new Set();
     for(const label of all('.routesMap g:not([hidden]) text',map)){
@@ -342,17 +349,21 @@ all('.map').forEach(map=>{
     pin.onclick=e=>{
       e.preventDefault();closePeek();
       selected=pin;pin.setAttribute('aria-current','location');
-      for(const member of pin.members){
-        const item=surface.closest('.map').querySelector('.kind .entry:is('+member.hash+',[data-anchor="'+member.hash.slice(1)+'"])');
+      const entries=pin.dataset.bundle
+        ?all('.kind[data-kind="'+pin.dataset.kind+'"] .entry',map)
+        :pin.members.map(member=>{
+          return map.querySelector('.kind .entry:is('+member.hash+',[data-anchor="'+member.hash.slice(1)+'"])');
+        });
+      for(const item of entries){
         const clone=item.cloneNode(true);
         clone.removeAttribute('data-anchor');
         clone.removeAttribute('id');
-        clone.querySelector('.point').open=pin.members.length===1;
+        clone.querySelector('.point').open=entries.length===1;
         slot.append(clone);
         all('img',clone).forEach(img=>near.observe(img));
       }
       peek.hidden=false;
-      if(pin.members.length===1)all('img',slot).forEach(revealImage);
+      if(entries.length===1)all('img',slot).forEach(revealImage);
       peek.querySelector('button').focus({preventScroll:true});
       if(peek.getBoundingClientRect().bottom>innerHeight)peek.scrollIntoView({block:'nearest'});
     };
