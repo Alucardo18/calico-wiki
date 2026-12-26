@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://alucardo18.github.io/calico-wiki/sitemap.xml

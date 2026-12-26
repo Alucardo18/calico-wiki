@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="152" viewBox="0 0 152 152">
+<defs>
+  <pattern id="lana" width="23" height="19" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke-linecap="round">
+      <path stroke="#431826" opacity=".42" stroke-width="4.6" d="M0 1 Q0 6 5 9 Q11 6 11 0 M12 0 Q13 6 17 9 Q22 5 23 1 M5 10 Q6 16 11 18 Q15 14 16 10 M-6 9 Q-4 15 0 18 Q4 15 5 9 M17 9 Q18 15 23 18"/>
+      <path stroke="#fff2c6" opacity=".52" stroke-width="2.6" d="M1 0 Q2 5 5 6 M8 5 L10 1 M13 1 Q13 4 17 6 M20 4 L21 2 M6 9 Q7 13 11 15 M13 13 L15 9 M1 14 L4 10 M18 9 Q19 13 22 15"/>
+    </g>
+  </pattern>
+  <g id="roseta" fill="none" stroke-linecap="round">
+    <path stroke="currentColor" stroke-width="7" d="M7 8 Q32 6 69 8 L68 68 Q38 71 7 68Z"/>
+    <g id="vuelta" stroke-width="5">
+      <path stroke="currentColor" d="M18 18L22 27 M24 17L28 26 M31 17L33 24 M42 16L40 25 M49 16L46 25 M56 16L52 25 M60 18L55 27"/>
+      <path stroke="#ffe5a7" d="M27 30L35 35 M34 29L37 34 M41 28L40 34 M48 30L43 36"/>
+    </g>
+    <use href="#vuelta" transform="rotate(90 38 38)"/><use href="#vuelta" transform="rotate(180 38 38)"/><use href="#vuelta" transform="rotate(270 38 38)"/>
+  </g>
+</defs>
+<path fill="#9e4934" d="M0 0h152v152H0z"/>
+<path fill="#c5813f" d="M76 0h76v76H76z"/><path fill="#466553" d="M0 76h76v76H0z"/><path fill="#633749" d="M76 76h76v76H76z"/>
+<use href="#roseta" color="#ed9d52"/><use href="#roseta" x="76" color="#f2c885"/><use href="#roseta" y="76" color="#a2ae78"/><use href="#roseta" x="76" y="76" color="#d4795c"/>
+<path fill="url(#lana)" d="M0 0h152v152H0z"/>
+<path stroke="#ffe4ac" stroke-width="3" stroke-dasharray="4 2" d="M0 75H152 M75 0V152 M0 151H152 M151 0V152"/>
+</svg>
